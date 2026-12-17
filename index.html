@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#361255">
+<title>El Arte de Misty | Comunidad Misty</title>
+<link rel="preload" href="pantallainicio.png" as="image">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="game" aria-label="El Arte de Misty">
+  <div class="stage">
+    <section id="inicio" class="screen intro" aria-label="Pantalla de inicio" hidden>
+      <img class="art" src="pantallainicio.png" alt="Misty pintora en su estudio: El Arte de Misty">
+      <button id="start" class="start" type="button" aria-label="Iniciar juego">
+        <img src="botoniniciar.png" alt="Iniciar">
+      </button>
+      <p class="responsible">+18 · Jugá con responsabilidad</p>
+    </section>
+
+    <section id="juego" class="screen" aria-label="Elegí el color" hidden>
+      <img class="art" src="pantallajuego.png" alt="Misty junto a un lienzo en blanco y una paleta con seis colores">
+      <div class="choices" aria-label="Colores disponibles">
+        <button class="swatch rojo" data-color="rojo" aria-label="Elegir rojo" type="button"></button>
+        <button class="swatch azul" data-color="azul" aria-label="Elegir azul" type="button"></button>
+        <button class="swatch amarillo" data-color="amarillo" aria-label="Elegir amarillo" type="button"></button>
+        <button class="swatch verde" data-color="verde" aria-label="Elegir verde" type="button"></button>
+        <button class="swatch violeta" data-color="violeta" aria-label="Elegir violeta" type="button"></button>
+        <button class="swatch naranja" data-color="naranja" aria-label="Elegir naranja" type="button"></button>
+      </div>
+    </section>
+
+    <section id="premio" class="screen winner" aria-label="Tu premio" hidden>
+      <img class="art" id="result-image" alt="">
+      <div class="confetti" aria-hidden="true"></div>
+      <a id="claim" class="claim" href="#" target="_blank" rel="noopener noreferrer" aria-label="Reclamar premio por WhatsApp"></a>
+    </section>
+
+    <div class="paint-transition" id="paint" aria-hidden="true" hidden>
+      <span class="paint-orb"></span><span class="splash s1"></span><span class="splash s2"></span><span class="splash s3"></span><span class="splash s4"></span>
+      <p>Misty está pintando…</p>
+    </div>
+
+    <section class="loading" id="loading" aria-live="polite" aria-label="Cargando juego">
+      <div class="painted-canvas" aria-hidden="true">
+        <span class="paint-stroke"></span>
+        <span class="paint-stroke"></span>
+        <span class="paint-stroke"></span>
+        <span class="paint-stroke"></span>
+        <span class="paint-stroke"></span>
+        <span class="paint-stroke"></span>
+        <span class="painting-brush"><i></i></span>
+      </div>
+      <div class="loading-hud">
+        <p id="loading-text">Misty está pintando…</p>
+        <div class="progress" role="progressbar" aria-label="Cargando imágenes"><span></span></div>
+      </div>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+  </div>
+</main>
+<noscript><p class="no-script">Activá JavaScript para que el juego pueda guardar el premio y abrir el enlace de reclamo.</p></noscript>
+<script>
+(() => {
+  // Configuración: premios y líneas de WhatsApp.
+  const lineas = { 1: '5491162462616', 2: '5491162461492' };
+  const premios = {
+    rojo:     { premio: '500 fichas',   obra: 'una vaquita de San Antonio', linea: 1, hex: '#ff3645' },
+    azul:     { premio: '10%',          obra: 'un delfín',                  linea: 2, hex: '#168dff' },
+    amarillo: { premio: '25%',          obra: 'un pollito',                 linea: 1, hex: '#ffce15' },
+    verde:    { premio: '1.000 fichas', obra: 'una ranita',                 linea: 2, hex: '#51dc1b' },
+    violeta:  { premio: '15%',          obra: 'una mariposa',               linea: 1, hex: '#ac39ff' },
+    naranja:  { premio: '20%',          obra: 'un leoncito',                linea: 2, hex: '#ff8616' }
+  };
+  const imagenes = { rojo: 'premio500.png', azul: 'premio10.png', amarillo: 'premio25.png', verde: 'premio1000.png', violeta: 'premio15.png', naranja: 'premio20.png' };
+  const key = 'comunidad-misty/el-arte/v1';
+  const $ = (id) => document.getElementById(id);
+  const screens = ['inicio','juego','premio'];
+  const buttons = [...document.querySelectorAll('.swatch')];
+  let busy = false, selected = null, storageAvailable = true;
+
+  function valid(value) { return Object.hasOwn(premios, value); }
+  function readSaved() {
+    try {
+      const v = localStorage.getItem(key);
+      return valid(v) ? v : null;
+    } catch {
+      storageAvailable = false;
+      return null;
+    }
+  }
+  function save(value) {
+    try { localStorage.setItem(key, value); return true; }
+    catch { storageAvailable = false; return false; }
+  }
+  function notify(message) { $('notice').textContent = message; $('notice').hidden = false; }
+  function show(id) {
+    screens.forEach(s => $(s).hidden = s !== id);
+    $(id).classList.remove('scene-enter');
+    void $(id).offsetWidth;
+    $(id).classList.add('scene-enter');
+  }
+  function finish(color, animate = false) {
+    selected = color; busy = true;
+    const p = premios[color];
+    $('result-image').src = imagenes[color];
+    $('result-image').alt = '¡Felicitaciones! Misty pintó ' + p.obra + '. Ganaste ' + p.premio + '.';
+    $('claim').href = 'https://wa.me/' + lineas[p.linea] + '?text=' + encodeURIComponent(
+      '¡Hola! Jugué a El Arte de Misty, elegí el color ' + color + ' y gané ' + p.premio + '. Quisiera reclamar mi premio. Adjunto la captura.');
+    $('claim').setAttribute('aria-label', 'Reclamar ' + p.premio + ' por WhatsApp');
+    $('paint').hidden = true;
+    show('premio');
+    $('premio').classList.toggle('celebrate', animate);
+    if (animate) setTimeout(() => $('claim').focus({preventScroll:true}), 250);
+  }
+  function choose(color, button) {
+    if (busy || !valid(color)) return;
+    // Comprueba una elección previa también si otra pestaña sigue abierta.
+    const previous = readSaved();
+    if (previous) { finish(previous); return; }
+    busy = true;
+    selected = color;
+    save(color); // Guardar antes de animar para conservarlo al recargar.
+    buttons.forEach(b => b.disabled = true);
+    button.classList.add('picked');
+    $('paint').style.setProperty('--selected', premios[color].hex);
+    $('paint').hidden = false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => {
+      finish(color, true);
+      if (!storageAvailable) notify('Tu navegador no permite guardar la elección al cerrar esta página.');
+    }, reduced ? 100 : 1250);
+  }
+  $('start').addEventListener('click', () => {
+    const previous = readSaved();
+    if (previous) return finish(previous);
+    show('juego');
+    buttons[0].focus({preventScroll:true});
+  });
+  buttons.forEach(button => button.addEventListener('click', () => choose(button.dataset.color, button)));
+  window.addEventListener('storage', e => {
+    if (e.key === key && valid(e.newValue) && !selected) finish(e.newValue);
+  });
+
+  // Carga las ilustraciones antes de habilitar el juego.
+  const assets = ['pantallainicio.png','botoniniciar.png','pantallajuego.png', ...Object.values(imagenes)];
+  let loaded = 0;
+  const progress = $('loading').querySelector('.progress');
+  const bar = progress.querySelector('span');
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function prefetch(name) {
+    return new Promise(resolve => {
+      const i = new Image();
+      let resolved = false;
+      const done = ok => {
+        if (resolved) return;
+        resolved = true;
+        loaded++;
+        bar.style.width = (loaded / assets.length * 100) + '%';
+        progress.setAttribute('aria-valuenow', String(Math.round(loaded / assets.length * 100)));
+        resolve(ok);
+      };
+      i.onload = () => done(true);
+      i.onerror = () => done(false);
+      i.src = name;
+      if (i.complete) done(i.naturalWidth > 0);
+      setTimeout(() => done(false), 12000);
+    });
+  }
+  progress.setAttribute('aria-valuemin','0');
+  progress.setAttribute('aria-valuemax','100');
+  progress.setAttribute('aria-valuenow','0');
+  Promise.all([Promise.all(assets.map(prefetch)), wait(matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 3500)]).then(([results]) => {
+    if (results.some(ok => !ok)) {
+      $('loading-text').textContent = 'No pudimos cargar todas las imágenes. Recargá la página.';
+      return;
+    }
+    const previous = readSaved();
+    if (previous) finish(previous);
+    else show('inicio');
+    $('loading').classList.add('loaded');
+    setTimeout(() => $('loading').hidden = true, 450);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --violet:#5c1892;
+  --gold:#ffe69a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html,body { min-height:100%; margin:0; }
+body {
+  background: radial-gradient(ellipse at 50% 28%, #a762c5 0, #452066 55%, #1c102d 100%);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1;
+  background:linear-gradient(125deg,#2b164dab,#46305755),url("pantallainicio.png") center/cover;
+  filter:blur(22px); transform:scale(1.08); opacity:.55;
+}
+.game {
+  display:grid; place-items:center; min-height:100vh; min-height:100dvh;
+  padding: env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+}
+.stage {
+  width:min(100%, calc(100vh * 2 / 3), 600px);
+  width:min(100%, calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 2 / 3), 600px);
+  aspect-ratio:2/3; position:relative; overflow:hidden; isolation:isolate;
+  background:#67369d; box-shadow:0 20px 90px #1b092b9c;
+}
+.screen { position:absolute; inset:0; }
+.art { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+.scene-enter { animation:scene-in .45s ease-out both; }
+@keyframes scene-in { from { opacity:.3; transform:scale(1.015) } to { opacity:1; transform:scale(1) } }
+button,a { touch-action:manipulation; }
+button { font:inherit; border:0; background:none; cursor:pointer; padding:0; }
+.start {
+  position:absolute; top:82%; left:50%; width:71%; transform:translateX(-50%);
+  animation:start-float 2.6s ease-in-out infinite; filter:drop-shadow(0 8px 12px #3b075d7a);
+  border-radius:999px;
+}
+.start img{ display:block; width:100%; height:auto; pointer-events:none; }
+.start::after, .claim::after {
+  content:""; position:absolute; inset:7%; border-radius:999px; pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#ffffff75 48%,transparent 62%);
+  background-size:250% 100%; animation:shine 3.5s ease-in-out infinite;
+}
+.start:active { animation:none; transform:translateX(-50%) scale(.96); }
+.responsible { position:absolute; bottom:1.3%; width:100%; margin:0; text-align:center; color:#411758; font-size:clamp(.6rem,2.4vw,.8rem); font-weight:800; text-shadow:0 1px 2px #fffc; }
+@keyframes start-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5%)}}
+@keyframes shine{0%,45%{background-position:145% 0}80%,100%{background-position:-90% 0}}
+.swatch {
+  position:absolute; width:23%; height:14%; border-radius:50%; transform:translate(-50%,-50%);
+  --ring:#fff; transition:box-shadow .18s, background .18s, transform .18s;
+}
+.rojo { left:23.2%; top:72.7%; --ring:#ff3c3c; }
+.azul { left:50%; top:72.7%; --ring:#1b8cff; }
+.amarillo { left:76.5%; top:72.7%; --ring:#ffdc29; }
+.verde { left:23.2%; top:87.9%; --ring:#55f029; }
+.violeta { left:50%; top:87.9%; --ring:#b646ff; }
+.naranja { left:76.5%; top:87.9%; --ring:#ff961c; }
+@media (hover:hover) {
+  .swatch:not(:disabled):hover { box-shadow:0 0 0 3px #fff,0 0 28px 9px var(--ring),inset 0 0 20px #fff8; background:#fff2; }
+}
+.swatch:active,.swatch.picked { box-shadow:0 0 0 3px #fff,0 0 28px 10px var(--ring),inset 0 0 22px #fff8; transform:translate(-50%,-50%) scale(.96); }
+.swatch:disabled { cursor:default; }
+button:focus-visible,a:focus-visible{outline:3px solid white; outline-offset:4px;}
+.claim { position:absolute; display:block; left:7%; width:86%; top:87%; height:11%; border-radius:999px; cursor:pointer; }
+.claim::after { inset:3%; }
+.claim:active { background:#fff3; }
+.claim:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
+.paint-transition { position:absolute; inset:0; z-index:4; display:grid; place-items:center; overflow:hidden; background:#34104742; }
+.paint-transition p { position:absolute; z-index:3; text-shadow:0 3px 10px #301049; top:50%; transform:translateY(-50%); margin:0; color:white; font-weight:900; text-align:center; font-size:clamp(1rem,5vw,1.7rem); opacity:0; animation:paint-copy 1.2s ease both; }
+.paint-orb { position:absolute; left:50%; top:50%; width:20%; aspect-ratio:1; background:radial-gradient(circle at 34% 28%,#fff9,transparent 35%),var(--selected,#ac39ff); border-radius:46% 54% 60% 40%; transform:translate(-50%,-50%) scale(.1); animation:splat 1.25s cubic-bezier(.2,.85,.2,1) both; }
+.splash { width:15%; aspect-ratio:1; position:absolute; z-index:2; background:var(--selected); border-radius:33% 67% 48% 52%; box-shadow:inset 0 4px 8px #fff6; animation:splash 1.1s ease-out both; }
+.s1{left:12%;top:21%;--dx:-40%;--dy:-65%}.s2{right:12%;top:21%;--dx:45%;--dy:-40%}.s3{left:18%;bottom:15%;--dx:-50%;--dy:42%}.s4{right:20%;bottom:17%;--dx:50%;--dy:52%}
+@keyframes splat{0%{transform:translate(-50%,-50%) scale(.1) rotate(0)}58%{transform:translate(-50%,-50%) scale(12) rotate(30deg)}100%{transform:translate(-50%,-50%) scale(15) rotate(50deg)}}
+@keyframes splash{0%{transform:scale(0);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(3);opacity:0}}
+@keyframes paint-copy{0%,15%{opacity:0}35%,85%{opacity:1}100%{opacity:0}}
+.confetti { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.confetti::before,.confetti::after { content:""; position:absolute; top:-10%; width:8px; height:15px; opacity:0; background:#ffd23f; box-shadow:5vw 8vh #e54aff,17vw 3vh #ecff70,24vw 14vh #4eddff,31vw 3vh #ff79b5,40vw 14vh #f9cd29,52vw 7vh #29ffb4,60vw 18vh #cc72ff,67vw 5vh #3fe1ff,74vw 16vh #ffd23f,85vw 5vh #ff62ad; }
+.confetti::after{left:6%;transform:rotate(35deg); background:#49dffb}
+.celebrate .confetti::before,.celebrate .confetti::after{animation:confetti-fall 2.6s ease-out both}
+.celebrate .confetti::after{animation-delay:.18s}
+@keyframes confetti-fall{0%{opacity:0;transform:translateY(-10vh) rotate(-10deg)}15%{opacity:1}100%{opacity:0;transform:translateY(110vh) rotate(12deg)}}
+.loading {
+  position:absolute; inset:0; z-index:5; overflow:hidden;
+  background: #fffdf7;
+  transition:opacity .45s ease;
+}
+.painted-canvas {
+  position:absolute; inset:0; overflow:hidden; isolation:isolate;
+  background:repeating-linear-gradient(0deg,#e8e3d933 0 1px,transparent 1px 3px),
+             repeating-linear-gradient(90deg,#e8e3d933 0 1px,transparent 1px 3px),#fffdf8;
+}
+/* Pinceladas superpuestas: bordes orgánicos, sin franjas rectas ni cortes perfectos. */
+.paint-stroke {
+  position:absolute; inset:0;
+  background:url("pantallainicio.png") center/100% 100% no-repeat;
+  clip-path:inset(0 100% 0 0);
+  animation:stroke-right .53s cubic-bezier(.3,.12,.67,.88) both;
+}
+.paint-stroke:nth-child(1){--top:-3%;--bottom:18.5%;animation-delay:0s}
+.paint-stroke:nth-child(2){--top:14%;--bottom:35.5%;animation-name:stroke-left;animation-delay:.53s}
+.paint-stroke:nth-child(3){--top:31%;--bottom:52%;animation-delay:1.06s}
+.paint-stroke:nth-child(4){--top:47%;--bottom:68.5%;animation-name:stroke-left;animation-delay:1.59s}
+.paint-stroke:nth-child(5){--top:64%;--bottom:85.5%;animation-delay:2.12s}
+.paint-stroke:nth-child(6){--top:81%;--bottom:103%;animation-name:stroke-left;animation-delay:2.65s}
+@keyframes stroke-right {
+  from {clip-path:polygon(-7% calc(var(--top) + 1%), -8% calc(var(--top) - 1.4%), -9% calc(var(--top) + .2%), -7% calc(var(--top) - .8%), -8% calc(var(--top) + 1.4%), -9% calc(var(--top) - 1.1%), -7% calc(var(--top) + .7%), -8% calc(var(--top) - .4%), -9% calc(var(--top) + 1%), -7% calc(var(--top) + 4%), -8% calc(var(--top) + 8%), -9% calc(var(--bottom) - 4%), -7% calc(var(--bottom) + 1%), -8% calc(var(--bottom) - .8%), -9% calc(var(--bottom) + 1.5%), -7% calc(var(--bottom) - 1.2%), -8% calc(var(--bottom) + .6%), -9% calc(var(--bottom) - .4%), -7% calc(var(--bottom) + 1%), -8% calc(var(--bottom) - .7%))}
+  to {clip-path:polygon(-5% calc(var(--top) + 1%), 11% calc(var(--top) - 1.4%), 24% calc(var(--top) + .2%), 38% calc(var(--top) - .8%), 53% calc(var(--top) + 1.4%), 68% calc(var(--top) - 1.1%), 82% calc(var(--top) + .7%), 95% calc(var(--top) - .4%), 104% calc(var(--top) + 1%), 98% calc(var(--top) + 4%), 105% calc(var(--top) + 8%), 99% calc(var(--bottom) - 4%), 104% calc(var(--bottom) + 1%), 91% calc(var(--bottom) - .8%), 75% calc(var(--bottom) + 1.5%), 57% calc(var(--bottom) - 1.2%), 40% calc(var(--bottom) + .6%), 22% calc(var(--bottom) - .4%), 9% calc(var(--bottom) + 1%), -5% calc(var(--bottom) - .7%))}
+}
+@keyframes stroke-left {
+  from {clip-path:polygon(107% calc(var(--top) + 1%), 108% calc(var(--top) - 1.4%), 109% calc(var(--top) + .2%), 107% calc(var(--top) - .8%), 108% calc(var(--top) + 1.4%), 109% calc(var(--top) - 1.1%), 107% calc(var(--top) + .7%), 108% calc(var(--top) - .4%), 109% calc(var(--top) + 1%), 107% calc(var(--top) + 4%), 108% calc(var(--top) + 8%), 109% calc(var(--bottom) - 4%), 107% calc(var(--bottom) + 1%), 108% calc(var(--bottom) - .8%), 109% calc(var(--bottom) + 1.5%), 107% calc(var(--bottom) - 1.2%), 108% calc(var(--bottom) + .6%), 109% calc(var(--bottom) - .4%), 107% calc(var(--bottom) + 1%), 108% calc(var(--bottom) - .7%))}
+  to {clip-path:polygon(105% calc(var(--top) + 1%), 89% calc(var(--top) - 1.4%), 76% calc(var(--top) + .2%), 62% calc(var(--top) - .8%), 47% calc(var(--top) + 1.4%), 32% calc(var(--top) - 1.1%), 18% calc(var(--top) + .7%), 5% calc(var(--top) - .4%), -4% calc(var(--top) + 1%), 2% calc(var(--top) + 4%), -5% calc(var(--top) + 8%), 1% calc(var(--bottom) - 4%), -4% calc(var(--bottom) + 1%), 9% calc(var(--bottom) - .8%), 25% calc(var(--bottom) + 1.5%), 43% calc(var(--bottom) - 1.2%), 60% calc(var(--bottom) + .6%), 78% calc(var(--bottom) - .4%), 91% calc(var(--bottom) + 1%), 105% calc(var(--bottom) - .7%))}
+}
+/* Termina con la ilustración completa, sin marcas ni bordes que queden visibles. */
+.painted-canvas::before {
+  content:"";position:absolute;inset:0;z-index:1;opacity:0;
+  background:url("pantallainicio.png") center/100% 100% no-repeat;
+  animation:finish-paint .23s 3.18s ease-out both;
+}
+@keyframes finish-paint {to{opacity:1}}
+/* Gotitas y pequeñas manchas de color que saltan durante la pincelada. */
+.painted-canvas::after {
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 12% 13%, #d65bf6 0 1.1%, transparent 1.35%),
+    radial-gradient(ellipse at 17% 11%, #f69ce4 0 .55%, transparent .8%),
+    radial-gradient(ellipse at 87% 29%, #2ac2ff 0 1%, transparent 1.3%),
+    radial-gradient(ellipse at 92% 32%, #75ddff 0 .6%, transparent .85%),
+    radial-gradient(ellipse at 23% 44%, #ffce42 0 .9%, transparent 1.2%),
+    radial-gradient(ellipse at 27% 46%, #ff9f2b 0 .55%, transparent .8%),
+    radial-gradient(ellipse at 75% 62%, #a85cff 0 1.2%, transparent 1.5%),
+    radial-gradient(ellipse at 80% 60%, #eb83ec 0 .6%, transparent .9%),
+    radial-gradient(ellipse at 14% 78%, #55d8bb 0 1.2%, transparent 1.5%),
+    radial-gradient(ellipse at 9% 80%, #a3f6be 0 .7%, transparent 1%),
+    radial-gradient(ellipse at 89% 89%, #ff7eaa 0 1.2%, transparent 1.5%);
+  clip-path:inset(0 0 100% 0);
+  animation:flecks 3.18s ease-out both;
+}
+@keyframes flecks {
+  0%{clip-path:inset(0 0 100% 0);opacity:0}
+  12%{opacity:.9}
+  80%{clip-path:inset(0 0 0 0);opacity:.9}
+  100%{clip-path:inset(0 0 0 0);opacity:0}
+}
+/* Pincel ancho: mango de madera, aro dorado y cerdas multicolores. */
+.painting-brush {
+  position:absolute; left:0; top:8.333%; width:13%; height:17%;
+  z-index:2; filter:drop-shadow(2px 4px 4px #35134980);
+  transform:translate(-50%,-50%) rotate(24deg);
+  animation:brush-painting 3.18s linear both;
+}
+.painting-brush::before {
+  content:""; position:absolute; width:30%; height:56%; left:35%; top:0;
+  background:linear-gradient(90deg,#743d20,#daa66c 42%,#a65b2c 78%,#5e311c);
+  border-radius:50% 50% 14% 14%; box-shadow:inset 0 2px 2px #fff6;
+}
+.painting-brush::after {
+  content:""; position:absolute; left:14%; top:39%; height:22%; width:72%;
+  background:linear-gradient(90deg,#945d12,#ffeaa8 23%,#fff9d1 42%,#d69b39 72%,#955a1a);
+  border-radius:5px 5px 2px 2px;
+}
+.painting-brush i {
+  position:absolute; left:10%; width:80%; top:56%; height:44%;
+  background:repeating-linear-gradient(90deg,#ffffff00 0 8%,#fff2 8% 10%),
+    linear-gradient(90deg,#d54bff,#fa709f 22%,#ffcf38 42%,#57cbec 65%,#7847cd 95%);
+  border-radius:0 0 20% 20%;
+  transform-origin:top center;
+}
+@keyframes brush-painting {
+  0%{left:-5%;top:8%;opacity:1;transform:translate(-50%,-50%) rotate(24deg)}
+  5%{left:24%;top:6%;transform:translate(-50%,-50%) rotate(17deg)}
+  11%{left:69%;top:10%;transform:translate(-50%,-50%) rotate(34deg)}
+  16.66%{left:104%;top:9%;transform:translate(-50%,-50%) rotate(22deg)}
+  16.67%{left:104%;top:24%;transform:translate(-50%,-50%) rotate(-27deg)}
+  22%{left:67%;top:26%;transform:translate(-50%,-50%) rotate(-18deg)}
+  28%{left:25%;top:22%;transform:translate(-50%,-50%) rotate(-35deg)}
+  33.32%{left:-4%;top:25%;transform:translate(-50%,-50%) rotate(-24deg)}
+  33.33%{left:-4%;top:43%;transform:translate(-50%,-50%) rotate(27deg)}
+  39%{left:33%;top:39%;transform:translate(-50%,-50%) rotate(17deg)}
+  45%{left:76%;top:45%;transform:translate(-50%,-50%) rotate(33deg)}
+  49.99%{left:104%;top:41%;transform:translate(-50%,-50%) rotate(23deg)}
+  50%{left:104%;top:57%;transform:translate(-50%,-50%) rotate(-24deg)}
+  55%{left:71%;top:60%;transform:translate(-50%,-50%) rotate(-34deg)}
+  62%{left:24%;top:56%;transform:translate(-50%,-50%) rotate(-19deg)}
+  66.66%{left:-4%;top:60%;transform:translate(-50%,-50%) rotate(-25deg)}
+  66.67%{left:-4%;top:74%;transform:translate(-50%,-50%) rotate(24deg)}
+  72%{left:28%;top:77%;transform:translate(-50%,-50%) rotate(36deg)}
+  78%{left:72%;top:72%;transform:translate(-50%,-50%) rotate(19deg)}
+  83.32%{left:104%;top:75%;transform:translate(-50%,-50%) rotate(24deg)}
+  83.33%{left:104%;top:92%;transform:translate(-50%,-50%) rotate(-22deg)}
+  89%{left:66%;top:89%;transform:translate(-50%,-50%) rotate(-35deg)}
+  94%{left:29%;top:94%;transform:translate(-50%,-50%) rotate(-15deg)}
+  99%{left:-4%;top:91%;opacity:1;transform:translate(-50%,-50%) rotate(-27deg)}
+  100%{left:-8%;top:92%;opacity:0;transform:translate(-50%,-50%) rotate(-27deg)}
+}
+.loading-hud {
+  position:absolute; bottom:4%; left:50%; z-index:3; transform:translateX(-50%);
+  width:82%; text-align:center; padding:.65em .8em; border-radius:999px;
+  background:#381451e8; border:1px solid #edd1ff;
+  color:#fff7e3; box-shadow:0 5px 15px #3d18424d;
+}
+#loading-text { margin:0; font-size:clamp(.8rem,3.7vw,1.1rem); font-weight:850; }
+.progress { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.progress span {display:block; width:0; height:100%;}
+.loaded {opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce) {
+  .paint-stroke{animation:none;clip-path:inset(0)}
+  .painting-brush,.painted-canvas::after{display:none}
+}
+.notice{position:absolute;z-index:6;left:6%;right:6%;top:16%;padding:.65rem;border-radius:12px;background:#36104eea;color:white;font-size:.8rem;text-align:center}
+.no-script {position:fixed;inset:auto 1rem 1rem;padding:1rem;background:#2b1048;color:white;z-index:10;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
